@@ -49,3 +49,16 @@ def duration_bounds(q0, qf, v_max, a_max, j_max):
         "Acceleration": np.sqrt(10 * distance / (np.sqrt(3) * a_max)),
         "Jerk": np.cbrt(60 * distance / j_max),
     }
+
+
+def minimum_duration(q0, qf, v_max, a_max, j_max):
+    """Zero means no move is needed. Skip trajectory generation in that case."""
+    return max(duration_bounds(q0, qf, v_max, a_max, j_max).values())
+
+
+def required_ticks(duration, dt):
+    """Round up to whole periods without adding a tick at a grid boundary."""
+    if not np.isfinite([duration, dt]).all() or duration < 0 or dt <= 0:
+        raise ValueError("Expected finite nonnegative duration and positive period")
+    ticks = int(duration / dt)
+    return ticks + int(ticks * dt < duration)
