@@ -53,3 +53,9 @@ python python/plot_trajectory.py
 
 [轨迹函数](python/trajectory.py) 接受标量或数组时间。T 必须为正，区间外保持端点状态。
 绘图脚本用 301 个点展示位置、速度和加速度。若 T/dt 不是整数，实际步长为 T/round(T/dt)，至少需要一个间隔。
+
+## Phase 1.4 · 数值验证
+
+在已激活的环境中运行 `python -m unittest discover -s tests -v`。
+测试覆盖起止边界、静止与反向运动、非法时长、极值和中心差分。
+连续加速度峰值约为 57.735 °/s²，10 ms 采样得到 57.7332 °/s²，差异来自极值落在采样点之间。
