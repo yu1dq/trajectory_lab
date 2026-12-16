@@ -62,3 +62,27 @@ def required_ticks(duration, dt):
         raise ValueError("Expected finite nonnegative duration and positive period")
     ticks = int(duration / dt)
     return ticks + int(ticks * dt < duration)
+
+
+def synchronized_trajectory(q0, qf, limits, dt):
+    """Return time, individual minimum durations and four (samples, joints) arrays.
+
+    Each row of limits contains the velocity, acceleration and jerk bounds.
+    All joints share the same normalized quintic progress.
+    """
+    start, end, bounds = [np.asarray(x, dtype=float) for x in (q0, qf, limits)]
+    if start.ndim != 1 or not start.size or end.shape != start.shape:
+        raise ValueError("Expected matching, nonempty joint vectors")
+    if bounds.shape != (start.size, 3):
+        raise ValueError("Expected one row of three limits per joint")
+    durations = np.array([minimum_duration(a, b, *row)
+                          for a, b, row in zip(start, end, bounds)])
+    ticks = required_ticks(durations.max(), dt)
+    if ticks == 0:
+        zero = np.zeros((1, start.size))
+        return np.array([0.0]), durations, start[None, :], zero, zero.copy(), zero.copy()
+
+    time = np.arange(ticks + 1) * dt
+    # A time column broadcasts against the row of joint displacements.
+    curves = quintic_trajectory(time[:, None], time[-1], start, end, include_jerk=True)
+    return time, durations, *curves
