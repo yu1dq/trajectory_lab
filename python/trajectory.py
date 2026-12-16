@@ -35,3 +35,17 @@ def quintic_trajectory(t, T, q0, qf, *, include_jerk=False):
         return q, dq, ddq, jerk
 
     return q, dq, ddq
+
+
+def duration_bounds(q0, qf, v_max, a_max, j_max):
+    """Return duration lower bounds in seconds for the rest-to-rest quintic."""
+    if not np.isfinite([q0, qf, v_max, a_max, j_max]).all():
+        raise ValueError("Inputs must be finite")
+    if min(v_max, a_max, j_max) <= 0:
+        raise ValueError("Limits must be positive")
+    distance = abs(qf - q0)
+    return {
+        "Velocity": 1.875 * distance / v_max,
+        "Acceleration": np.sqrt(10 * distance / (np.sqrt(3) * a_max)),
+        "Jerk": np.cbrt(60 * distance / j_max),
+    }
