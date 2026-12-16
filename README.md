@@ -59,3 +59,10 @@ python python/plot_trajectory.py
 在已激活的环境中运行 `python -m unittest discover -s tests -v`。
 测试覆盖起止边界、静止与反向运动、非法时长、极值和中心差分。
 连续加速度峰值约为 57.735 °/s²，10 ms 采样得到 57.7332 °/s²，差异来自极值落在采样点之间。
+
+## Phase 1.5 · Jerk
+
+`quintic_trajectory(t, T, q0, qf, include_jerk=True)` 增加第四个返回值，默认仍返回前三项。
+绘图脚本同步增加第四幅曲线。j = D/T³ · (60 − 360s + 360s²)。
+起点、中点、终点分别为 200、−100、200 °/s³。静止段为零，端点采用运动段单侧值。
+拼接处 Jerk 跳变，因此仅在运动段内部用中心差分验证。

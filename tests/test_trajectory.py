@@ -40,5 +40,29 @@ class TestQuintic(unittest.TestCase):
         numeric = (evaluate(t+h)[:2] - evaluate(t-h)[:2]) / (2*h)
         assert_allclose(numeric, evaluate(t)[1:], rtol=0, atol=1e-7)
 
+    def test_jerk_endpoints_and_holds(self):
+        t = [-0.01, 0, 1.5, 3, 3.01]
+        *_, jerk = quintic_trajectory(t, 3, 0, 90, include_jerk=True)
+        assert_allclose(jerk, [0, 200, -100, 200, 0], rtol=0, atol=1e-12)
+
+    def test_jerk_at_acceleration_extrema(self):
+        t = 1.5 + np.array([-1, 1]) * np.sqrt(3) / 2
+        *_, jerk = quintic_trajectory(t, 3, 0, 90, include_jerk=True)
+        assert_allclose(jerk, 0, atol=1e-12)
+
+    def test_jerk_from_acceleration(self):
+        # Stay inside the moving segment to avoid the endpoint jumps.
+        t = np.linspace(0.01, 1.99, 101)
+        h = 1e-5
+        plus = quintic_trajectory(t+h, 2, 35, -10)[2]
+        minus = quintic_trajectory(t-h, 2, 35, -10)[2]
+        *_, jerk = quintic_trajectory(t, 2, 35, -10, include_jerk=True)
+        assert_allclose((plus-minus)/(2*h), jerk, rtol=0, atol=1e-7)
+
+    def test_jerk_scaling(self):
+        for duration, target, expected in [(1.5, 90, 1600), (3, -90, -200), (3, 0, 0)]:
+            *_, jerk = quintic_trajectory(0, duration, 0, target, include_jerk=True)
+            assert_allclose(jerk, expected, rtol=0, atol=1e-12)
+
     def test_stationary(self):
         assert_allclose(quintic_trajectory(1, 3, 12, 12), [12, 0, 0])

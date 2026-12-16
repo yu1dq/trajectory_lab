@@ -1,7 +1,8 @@
 import numpy as np
 
 
-def quintic_trajectory(t, T, q0, qf):
+def quintic_trajectory(t, T, q0, qf, *, include_jerk=False):
+    """Return position, velocity, acceleration and optionally one-sided endpoint jerk."""
     if T <= 0:
         raise ValueError("Duration must be positive")
 
@@ -25,5 +26,12 @@ def quintic_trajectory(t, T, q0, qf):
     ddq = delta_q / T**2 * (
         60*s - 180*s**2 + 120*s**3
     )
+
+    if include_jerk:
+        # Clipping alone would extend the endpoint jerk into the holds.
+        time = np.asarray(t)
+        jerk = delta_q / T**3 * (60 - 360*s + 360*s**2)
+        jerk = np.where((time < 0) | (time > T), 0.0, jerk)
+        return q, dq, ddq, jerk
 
     return q, dq, ddq
