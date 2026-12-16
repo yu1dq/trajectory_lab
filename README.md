@@ -39,3 +39,17 @@
 
 运动中点 t = 1.5 s 时，位置为 45°，速度达到 56.25°/s，加速度为零。
 按 10 ms 采样，包含两个端点共 301 个采样点。
+
+## Phase 1.2–1.3 · 轨迹计算与绘图
+
+在项目根目录运行以下命令（macOS，已验证 Python 3.14）。
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python python/plot_trajectory.py
+```
+
+[轨迹函数](python/trajectory.py) 接受标量或数组时间。T 必须为正，区间外保持端点状态。
+绘图脚本用 301 个点展示位置、速度和加速度。若 T/dt 不是整数，实际步长为 T/round(T/dt)，至少需要一个间隔。
